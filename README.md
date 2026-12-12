@@ -28,6 +28,10 @@ The numbering continues the first reading list. Availability checked on 2026-10-
 
 See [access notes](papers/ACCESS_NOTES.md) for the outstanding downloads and DOI links.
 
+## QPAIN 2027 paper reading list
+
+Papers for the sensor-aware federated distillation paper (heterogeneous-LiDAR robot fleets) are in `papers/qpain_lidar_fd/`. The [reading list and access notes](papers/qpain_lidar_fd/ACCESS_NOTES.md) give the read-first order, the paywalled final versions and the papers still missing.
+
 ## Candidate research question
 
 Can a receiver estimate whether shared knowledge will help under its current RF conditions, rather than relying only on teacher confidence or update age?
