@@ -27,6 +27,30 @@ class IQNet(nn.Module):
         return self.head(self.features(x))
 
 
+class PointNet(nn.Module):
+    """PointNet classifier (Qi et al. 2017). Input (batch, points, 3), any number of points.
+
+    shortcut: no T-Net alignment networks (the paper credits them with about 2 points of
+    accuracy); add them only if the absolute number starts to matter.
+    """
+
+    def __init__(self, n_classes, dropout=0.3):
+        super().__init__()
+
+        def shared(c_in, c_out):  # the same small MLP applied to every point (1x1 conv)
+            return nn.Sequential(nn.Conv1d(c_in, c_out, 1), nn.BatchNorm1d(c_out), nn.ReLU())
+
+        def fc(c_in, c_out):
+            return nn.Sequential(nn.Linear(c_in, c_out), nn.BatchNorm1d(c_out), nn.ReLU(), nn.Dropout(dropout))
+
+        self.per_point = nn.Sequential(shared(3, 64), shared(64, 64), shared(64, 64), shared(64, 128), shared(128, 1024))
+        self.head = nn.Sequential(fc(1024, 512), fc(512, 256), nn.Linear(256, n_classes))
+
+    def forward(self, x):
+        features = self.per_point(x.transpose(1, 2))  # (batch, 1024, points)
+        return self.head(features.max(dim=2).values)  # max over points: order no longer matters
+
+
 def device():
     if torch.backends.mps.is_available():
         return torch.device("mps")
