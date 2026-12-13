@@ -108,9 +108,16 @@ The handoff lists these as LiDAR / point-cloud FL work. arXiv title and abstract
 | J01 | CFD: Communication-Efficient Federated Distillation | arXiv 2012.00632 |
 | R08 | Do We Still Need Rotation-Invariant Architectures? Robustness benchmark for point cloud classification | arXiv 2611.03952 (WACV 2027) |
 | R09 | CALM: Class-wise Agreement and Label-gated Disagreement Modulation for Decentralized FL | arXiv 2609.05884 |
+| R10 | Different Corruptions, Different Signals: Uncertainty and Loss in Federated Data Quality (Scott et al., FLTA26) | arXiv 2609.31454 |
+| R11 | Federated Remote Physiological Measurement with Imperfect Data (FedWeight) | arXiv 2203.05759 |
+| R12 | Collaboratively Learning Federated Models from Noisy Decentralized Data (FedNS, IEEE BigData 2024) | arXiv 2409.02189 |
+| R13 | Logit Poisoning Attack in Distillation-based Federated Learning and its Countermeasures | arXiv 2401.17746 |
+| R15 | FedCASKD: A Client-Aware Federated Distillation Framework (Future Internet 18(6):285, 2026, open access) | DOI 10.3390/fi18060285 |
 | D09 | PSFT: Point-Selection Fine-Tuning for Robust Point Cloud Classification | arXiv 2607.19711 |
 | D10 | JGEKD: Joint Graph Entropy KD for Point Cloud Classification and Corruption Robustness | arXiv 2509.22150 |
 
 R08–R09 and D09–D10 were added on 2026-12-12 from a newest-first arXiv search. The same search found no paper combining federated distillation with point clouds or LiDAR.
 
 ArXiv PDFs are the latest version on the download date. No paywall or bot check was bypassed and nothing was purchased. Papers remain subject to their authors' and publishers' licenses; this folder does not relicense them.
+
+R10–R15 were added on 2026-12-13 as the closest prior work to the reframed claim: R10 (uncertainty barely flags input-corrupted clients, FedAvg, images), R11 (input-quality weighting, but with an oracle noise level), R12 (gradient-norm detection, impossible in FD), R13 and R15 (robust FD). R14 (SDEA, Byzantine-robust aggregation from public-data entropy) is not downloaded: OpenReview returned an HTML page instead of the PDF. Get it by hand from https://openreview.net/pdf/0fdabfdb159d4a52b6c0cdd62b9ef86c237e93f9.pdf and save it as R14_SDEA_Public_Data_Byzantine_Robust_Aggregation.pdf.
