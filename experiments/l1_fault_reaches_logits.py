@@ -12,8 +12,8 @@ for scoring, never for training):
   faulty model, clean P   fault only in the training data; P not seen through the sensor
   faulty model, faulty P  fault in training data and in what the robot shares
 
-Run:  uv run python -m experiments.l1_fault_reaches_logits tilt
-Needs lab/clouds.py and lab/faults.py (your code). Writes results/l1_<fault>.json.
+Run:  uv run python -m experiments.l1_fault_reaches_logits tilt [seed] [epochs]
+Writes results/l1_<fault>_s<seed>.json. The seed sets weight init, batch order and the fault's randomness.
 """
 
 import json
@@ -45,22 +45,22 @@ def summarize(proba, y, reference):
     }
 
 
-def main(fault_name="tilt", epochs=EPOCHS, n_points=N_POINTS):
+def main(fault_name="tilt", seed=0, epochs=EPOCHS, n_points=N_POINTS):
     OUT.mkdir(exist_ok=True)
-    torch.manual_seed(0)
-    rng = np.random.default_rng(0)
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
     fault = getattr(faults, fault_name)
 
     X_tr, y_tr, X_te, y_te, names = modelnet.load()
     X_tr, X_te = X_tr[:, :n_points], X_te[:, :n_points]
     Xf_tr, Xf_te = fault(X_tr, rng), fault(X_te, rng)
     assert Xf_tr.shape == X_tr.shape and Xf_te.shape == X_te.shape, "faults must keep the shape"
-    print(f"{len(X_tr)} train / {len(X_te)} public clouds, {n_points} points, fault: {fault_name}")
+    print(f"{len(X_tr)} train / {len(X_te)} public clouds, {n_points} points, fault: {fault_name}, seed {seed}")
 
     dev = device()
     t0 = time.time()
-    clean = fit(PointNet(len(names)), X_tr, y_tr, dev, epochs=epochs, batch_size=BATCH)
-    faulty = fit(PointNet(len(names)), Xf_tr, y_tr, dev, epochs=epochs, batch_size=BATCH)
+    clean = fit(PointNet(len(names)), X_tr, y_tr, dev, epochs=epochs, batch_size=BATCH, seed=seed)
+    faulty = fit(PointNet(len(names)), Xf_tr, y_tr, dev, epochs=epochs, batch_size=BATCH, seed=seed)
     print(f"trained both robots in {time.time() - t0:.0f}s")
 
     ref = predict_proba(clean, X_te, dev, batch_size=64)
@@ -76,10 +76,11 @@ def main(fault_name="tilt", epochs=EPOCHS, n_points=N_POINTS):
     for name, r in results.items():
         print(f"{name:24}{r['accuracy']:10.3f}{r['confidence']:12.3f}{r['entropy']:9.3f}{r['agreement_with_clean']:8.3f}")
 
-    out = OUT / f"l1_{fault_name}.json"
-    out.write_text(json.dumps({"fault": fault_name, "n_points": n_points, "epochs": epochs, "rows": results}, indent=2))
+    out = OUT / f"l1_{fault_name}_s{seed}.json"
+    out.write_text(json.dumps({"fault": fault_name, "seed": seed, "n_points": n_points, "epochs": epochs, "rows": results}, indent=2))
     print(f"wrote {out}")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    args = sys.argv[1:]
+    main(args[0] if args else "tilt", *(int(a) for a in args[1:3]))
