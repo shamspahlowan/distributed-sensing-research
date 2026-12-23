@@ -13,21 +13,31 @@ from lab import clouds
 ROOT = Path("data/ModelNet40")
 
 
+def class_names(root=ROOT):
+    return sorted(p.name for p in root.iterdir() if p.is_dir())
+
+
+def meshes(split, root=ROOT):
+    """(label, path) for every mesh of a split, in the order the cache stores them."""
+    for label, name in enumerate(class_names(root)):
+        for path in sorted((root / name / split).glob("*.off")):
+            yield label, path
+
+
 def build_cache(n_points=2048, root=ROOT, seed=0):
     rng = np.random.default_rng(seed)
-    names = sorted(p.name for p in root.iterdir() if p.is_dir())
+    names = class_names(root)
     arrays = {}
     for split in ("train", "test"):
         X, y = [], []
-        for label, name in enumerate(names):
-            for path in sorted((root / name / split).glob("*.off")):
-                try:
-                    vertices, faces = clouds.load_off(path)
-                    points = clouds.normalize(clouds.sample_points(vertices, faces, n_points, rng))
-                except Exception as e:
-                    raise RuntimeError(f"{path}: {e}") from e
-                X.append(np.asarray(points, np.float32))
-                y.append(label)
+        for label, path in meshes(split, root):
+            try:
+                vertices, faces = clouds.load_off(path)
+                points = clouds.normalize(clouds.sample_points(vertices, faces, n_points, rng))
+            except Exception as e:
+                raise RuntimeError(f"{path}: {e}") from e
+            X.append(np.asarray(points, np.float32))
+            y.append(label)
         arrays[f"X_{split}"], arrays[f"y_{split}"] = np.stack(X), np.array(y, np.int64)
         print(f"{split}: {len(y)} shapes")
     out = Path(f"data/modelnet40_{n_points}.npz")
